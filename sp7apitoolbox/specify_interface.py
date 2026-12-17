@@ -168,7 +168,7 @@ class SpecifyInterface():
     util.logger.debug('------------------------------')
     return object 
 
-  def getSpecifyObjects(self, objectName, limit=100, offset=0, filters={}, sort='') -> dict:
+  def getSpecifyObjects(self, objectName, limit=100, offset=0, filters={}, sort='') -> (dict, str):
     """ 
     Generic method for fetching object sets from the Specify API based on object name 
     CONTRACT 
@@ -176,7 +176,7 @@ class SpecifyInterface():
       limit      (Integer)    : Maximum amount of records to be retrieve at a time. Default value: 100 
       offset     (Integer)    : Offset of the records to be retrieved for enabling paging. Default value: 0 
       filters    (Dictionary) : Optional filters as a key, value pair of strings 
-      RETURNS fetched object set 
+      RETURNS A tuple of fetched object set and response status code 
     """ 
     util.logger.debug(f'Fetching "{objectName}" with limit {limit} and offset {offset} ')
     objectSet = {}
@@ -194,7 +194,7 @@ class SpecifyInterface():
     else:
       util.logger.error(f"Response error: {response.text}")
     
-    return objectSet 
+    return objectSet, response.status_code 
 
   def getSpecifyObject(self, objectName, objectId):
     """ 
