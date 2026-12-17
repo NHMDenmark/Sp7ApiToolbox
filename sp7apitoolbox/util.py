@@ -35,36 +35,38 @@ def cls():
         subprocess.run(['clear'], shell=True)
 
 
-def buildLogger():  # moduleName):
+def buildLogger(base_path=Path() / "Documents" / "Specify"):
     """
-    Sets up logging
+    Sets up logging, creating the log directory if necessary.
     """
-    # 1. Create log file name including directory path
+    # 1. Create log directory if it doesn't exist
+    logPath = Path(getLogsPath(base_path))
+    logPath.mkdir(parents=True, exist_ok=True)
+
+    # 2. Create log file name including directory path
     sTime = time.strftime('{%Y%m%d%H%M%S}').replace("{", "").replace("}", "")
     logName = f"log-{sTime}.log"
-    logFilePath = str(Path(getLogsPath()).joinpath(logName))
+    logFilePath = str(logPath.joinpath(logName))
 
-    # 2. Set up file handler for logger
+    # 3. Set up file handler for logger
     fileHandler = logging.FileHandler(filename=logFilePath, encoding="utf-8", errors="replace")
-    # logFileFormatter = logging.Formatter(fmt=f"%(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     logFileFormatter = logging.Formatter(
         '[%(asctime)s] p%(process)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s', '%m-%d %H:%M:%S')
     fileHandler.setFormatter(logFileFormatter)
     fileHandler.setLevel(level=logging.DEBUG)
 
-    # 3. Start logger
+    # 4. Start logger
     logger.addHandler(fileHandler)
     logger.setLevel(logging.DEBUG)
 
     logger.debug('Logging set up')
     logger.debug('--------------')
 
+def getLogsPath(base_path=Path() / "Documents" / "Specify"):
+    return str(Path(getUserPath(base_path=base_path)).joinpath('logs'))
 
-def getLogsPath():
-    return str(Path(getUserPath()).joinpath('logs'))
 
-
-def getUserPath(app_name="Specify"):
+def getUserPath(app_name="Specify", base_path=Path() / "Documents" / "Specify"):
     """
     Get user documents path agnostic of OS or presence of OneDrive setup
     """
@@ -80,8 +82,8 @@ def getUserPath(app_name="Specify"):
         if os.path.exists(str(Path(oneDrivePath).joinpath('Documents').joinpath(app_name))):
             homePath = oneDrivePath
 
-            # Extend the user home path to point to DaSSCo documents folder
-    userPath = str(Path(homePath).joinpath('Documents').joinpath('DaSSCo'))
+            # Extend the user home path to point to the documents folder
+    userPath = str(Path(homePath) / base_path)
 
     return userPath
 
