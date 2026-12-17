@@ -168,7 +168,7 @@ class SpecifyInterface():
     util.logger.debug('------------------------------')
     return object 
 
-  def getSpecifyObjects(self, objectName, limit=100, offset=0, filters={}, sort='') -> (dict, str):
+  def getSpecifyObjects(self, objectName, limit=100, offset=0, filters={}, sort='') -> (dict, int):
     """ 
     Generic method for fetching object sets from the Specify API based on object name 
     CONTRACT 
